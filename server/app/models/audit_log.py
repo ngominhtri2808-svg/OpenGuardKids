@@ -6,13 +6,13 @@ from sqlalchemy import (
     String,
     DateTime,
     ForeignKey,
-    JSON,
 )
 
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
 from app.core.database import Base
+from app.core.encrypted import EncryptedJSON
 
 
 class AuditLog(Base):
@@ -50,13 +50,13 @@ class AuditLog(Base):
 
     # Dữ liệu trước khi thay đổi
     old_values = Column(
-        JSON,
+        EncryptedJSON(),
         nullable=True,
     )
 
     # Dữ liệu sau khi thay đổi
     new_values = Column(
-        JSON,
+        EncryptedJSON(),
         nullable=True,
     )
 

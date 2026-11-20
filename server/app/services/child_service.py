@@ -11,20 +11,15 @@ def create_child(
     parent_id: str,
     data: ChildCreate,
 ) -> Child:
-    try:
-        child = child_repository.create_child(
-            db,
-            parent_id=parent_id,
-            name=data.name,
-            date_of_birth=data.date_of_birth,
-            timezone_name=data.timezone_name,
-        )
-        db.commit()
-        db.refresh(child)
-        return child
-    except Exception:
-        db.rollback()
-        raise
+    child = child_repository.create_child(
+        db,
+        parent_id=parent_id,
+        name=data.name,
+        date_of_birth=data.date_of_birth,
+        timezone_name=data.timezone_name,
+    )
+    db.flush()
+    return child
 
 
 def list_children(db: Session, *, parent_id: str) -> list[Child]:
@@ -46,14 +41,9 @@ def update_child_timezone(
     if child is None:
         raise LookupError("Không tìm thấy hồ sơ trẻ hoặc bạn không có quyền truy cập")
 
-    try:
-        child_repository.update_child_timezone(
-            child,
-            timezone_name=data.timezone_name,
-        )
-        db.commit()
-        db.refresh(child)
-        return child
-    except Exception:
-        db.rollback()
-        raise
+    child_repository.update_child_timezone(
+        child,
+        timezone_name=data.timezone_name,
+    )
+    db.flush()
+    return child

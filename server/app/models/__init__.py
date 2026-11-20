@@ -12,6 +12,8 @@ from app.models.policy import Policy
 from app.models.policy_schedule import PolicySchedule
 from app.models.restriction import Restriction
 from app.models.user import User
+from app.models.user_session import UserSession
+from app.models.login_attempt import LoginAttempt
 
 __all__ = [
     "Activity",
@@ -26,4 +28,6 @@ __all__ = [
     "PolicySchedule",
     "Restriction",
     "User",
+    "UserSession",
+    "LoginAttempt",
 ]

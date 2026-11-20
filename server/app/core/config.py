@@ -14,3 +14,6 @@ DATABASE_URL = os.getenv(
 
 # Tạo khóa bằng: python -c "import secrets; print(secrets.token_urlsafe(48))"
 JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY")
+POLICY_SIGNING_KEY = os.getenv("POLICY_SIGNING_KEY")
+DATA_ENCRYPTION_KEY = os.getenv("DATA_ENCRYPTION_KEY")
+SESSION_COOKIE_SECURE = os.getenv("SESSION_COOKIE_SECURE", "true").lower() == "true"

@@ -41,6 +41,7 @@ class PolicyRead(BaseModel):
     id: str
     child_id: str
     version: int
+    signature: str | None
     weekday_limit_minutes: int
     weekend_limit_minutes: int
     is_active: bool

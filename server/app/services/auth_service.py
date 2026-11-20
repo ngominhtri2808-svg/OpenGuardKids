@@ -41,7 +41,7 @@ def authenticate_parent(db: Session, *, data: LoginRequest) -> User:
     if (
         user is None
         or not user.is_active
-        or user.role != "parent"
+        or user.role not in {"parent", "child-view"}
         or not verify_password(data.password, user.hashed_password)
     ):
         raise InvalidCredentialsError

@@ -13,6 +13,7 @@ from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
 from app.core.database import Base
+from app.core.encrypted import EncryptedString, EncryptedDate
 
 
 class Child(Base):
@@ -43,7 +44,7 @@ class Child(Base):
 
     # Tên trẻ
     name = Column(
-        String(100),
+        EncryptedString(),
         nullable=False
     )
 
@@ -57,7 +58,7 @@ class Child(Base):
 
     # Ngày sinh của trẻ
     date_of_birth = Column(
-        Date,
+        EncryptedDate(),
         nullable=True
     )
 

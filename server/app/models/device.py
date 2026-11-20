@@ -13,6 +13,7 @@ from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
 from app.core.database import Base
+from app.core.encrypted import EncryptedString
 
 
 class Device(Base):
@@ -35,7 +36,7 @@ class Device(Base):
 
     # Tên thiết bị
     name = Column(
-        String(100),
+        EncryptedString(),
         nullable=False
     )
 

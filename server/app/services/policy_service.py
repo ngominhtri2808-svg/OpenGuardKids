@@ -9,6 +9,39 @@ from app.models.policy import Policy
 from app.models.policy_schedule import PolicySchedule
 from app.schemas.policy import PolicyCreate
 from app.schemas.policy_schedule import PolicyScheduleCreate
+from app.core.security import sign_policy
+from app.models.restriction import Restriction
+
+
+def policy_signature_payload(db: Session, policy: Policy) -> dict:
+    effective_from = policy.effective_from
+    if effective_from is not None:
+        if effective_from.tzinfo is None:
+            effective_from = effective_from.replace(tzinfo=timezone.utc)
+        effective_from = effective_from.astimezone(timezone.utc).isoformat()
+    schedules = db.query(PolicySchedule).filter(PolicySchedule.policy_id == policy.id).order_by(PolicySchedule.day_of_week, PolicySchedule.slot_index).all()
+    restrictions = db.query(Restriction).filter(Restriction.policy_id == policy.id).order_by(Restriction.type, Restriction.value).all()
+    return {
+        "child_id": policy.child_id,
+        "version": policy.version,
+        "weekday_limit_minutes": policy.weekday_limit_minutes,
+        "weekend_limit_minutes": policy.weekend_limit_minutes,
+        "effective_from": effective_from,
+        "schedule": [{"day": row.day_of_week, "slot": row.slot_index, "allowed": row.is_allowed} for row in schedules],
+        "restrictions": [{"type": row.type, "value": row.value, "action": row.action} for row in restrictions],
+    }
+
+
+def refresh_policy_signature(db: Session, policy: Policy) -> str:
+    policy.signature = sign_policy(policy_signature_payload(db, policy))
+    return policy.signature
+
+
+def advance_policy_version(db: Session, policy: Policy) -> int:
+    latest = db.query(func.max(Policy.version)).filter(Policy.child_id == policy.child_id).scalar() or 0
+    policy.version = latest + 1
+    db.flush()
+    return policy.version
 
 
 def _to_utc_naive(value: datetime) -> datetime:
@@ -56,11 +89,10 @@ def create_policy(
         effective_from=_to_utc_naive(effective_from),
         is_active=True,
     )
-
     try:
         db.add(policy)
-        db.commit()
-        db.refresh(policy)
+        db.flush()
+        refresh_policy_signature(db, policy)
     except Exception:
         db.rollback()
         raise
@@ -214,7 +246,9 @@ def replace_policy_schedules(
             for item in schedules
         ]
         db.add_all(rows)
-        db.commit()
+        advance_policy_version(db, policy)
+        db.flush()
+        refresh_policy_signature(db, policy)
         return get_policy_schedules(db, policy_id=policy.id)
     except Exception:
         db.rollback()

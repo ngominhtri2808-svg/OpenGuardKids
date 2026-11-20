@@ -99,6 +99,9 @@ class Policy(Base):
         nullable=False
     )
 
+    # HMAC-SHA256 trên bản biểu diễn policy chuẩn hóa; agent kiểm tra trước khi áp dụng.
+    signature = Column(String(64), nullable=True)
+
     # Quan hệ với hồ sơ trẻ
     child = relationship(
         "Child",
